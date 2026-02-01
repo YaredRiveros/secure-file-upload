@@ -1,0 +1,153 @@
+@{
+    ViewData["Title"] = "✅ Subida SEGURA de archivos";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h2>✅ Subida SEGURA de archivos</h2>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-success">
+                        <h5>🛡️ Protecciones implementadas:</h5>
+                        <ul>
+                            <li>✅ Validación de extensión (.jpg, .jpeg, .png, .pdf, .txt)</li>
+                            <li>✅ Validación de tipo MIME</li>
+                            <li>✅ Validación de tamaño máximo (5 MB)</li>
+                            <li>✅ Verificación de firma del archivo (magic numbers)</li>
+                            <li>✅ Nombre único generado con GUID</li>
+                            <li>✅ Almacenamiento fuera de wwwroot</li>
+                            <li>✅ Protección contra Path Traversal</li>
+                            <li>✅ Log de auditoría</li>
+                        </ul>
+                    </div>
+
+                    @if (ViewBag.Message != null)
+                    {
+                        <div class="alert @(ViewBag.Success == true ? "alert-success" : "alert-danger")">
+                            @ViewBag.Message
+                            
+                            @if (ViewBag.Success == true && ViewBag.SafeFileName != null)
+                            {
+                                <br />
+                                <small>Nombre original: <strong>@ViewBag.OriginalFileName</strong></small><br />
+                                <small>Nombre seguro: <strong>@ViewBag.SafeFileName</strong></small>
+                            }
+                        </div>
+                    }
+
+                    <form method="post" enctype="multipart/form-data" asp-action="Upload">
+                        <div class="mb-3">
+                            <label for="file" class="form-label">Selecciona un archivo:</label>
+                            <input type="file" 
+                                   class="form-control" 
+                                   id="file" 
+                                   name="file" 
+                                   accept=".jpg,.jpeg,.png,.pdf,.txt"
+                                   required />
+                            <div class="form-text text-success">
+                                ✅ Solo se permiten archivos: .jpg, .jpeg, .png, .pdf, .txt (máx. 5 MB)
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            ✅ Subir archivo (Seguro)
+                        </button>
+                    </form>
+
+                    <hr class="my-4" />
+
+                    <h5>🔒 Cómo funciona la protección:</h5>
+                    <div class="accordion" id="securityAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#validation1">
+                                    1. Validación de extensión
+                                </button>
+                            </h2>
+                            <div id="validation1" class="accordion-collapse collapse show" data-bs-parent="#securityAccordion">
+                                <div class="accordion-body">
+                                    <code>Path.GetExtension(file.FileName).ToLowerInvariant()</code><br />
+                                    Solo permite extensiones específicas en una lista blanca.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#validation2">
+                                    2. Validación de tipo MIME
+                                </button>
+                            </h2>
+                            <div id="validation2" class="accordion-collapse collapse" data-bs-parent="#securityAccordion">
+                                <div class="accordion-body">
+                                    <code>file.ContentType</code><br />
+                                    Verifica que el Content-Type sea uno de los permitidos.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#validation3">
+                                    3. Validación de firma (Magic Numbers)
+                                </button>
+                            </h2>
+                            <div id="validation3" class="accordion-collapse collapse" data-bs-parent="#securityAccordion">
+                                <div class="accordion-body">
+                                    Lee los primeros bytes del archivo y los compara con firmas conocidas:<br />
+                                    <ul>
+                                        <li>JPEG: <code>FF D8 FF</code></li>
+                                        <li>PNG: <code>89 50 4E 47 0D 0A 1A 0A</code></li>
+                                        <li>PDF: <code>25 50 44 46</code></li>
+                                    </ul>
+                                    Esto previene que se renombre un archivo .exe a .jpg
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#validation4">
+                                    4. Nombre único con GUID
+                                </button>
+                            </h2>
+                            <div id="validation4" class="accordion-collapse collapse" data-bs-parent="#securityAccordion">
+                                <div class="accordion-body">
+                                    <code>$"{Guid.NewGuid()}{extension}"</code><br />
+                                    Genera un nombre único que previene:
+                                    <ul>
+                                        <li>Path Traversal (../../)</li>
+                                        <li>Sobrescritura de archivos</li>
+                                        <li>Caracteres especiales maliciosos</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#validation5">
+                                    5. Almacenamiento seguro
+                                </button>
+                            </h2>
+                            <div id="validation5" class="accordion-collapse collapse" data-bs-parent="#securityAccordion">
+                                <div class="accordion-body">
+                                    Los archivos se guardan en <code>SecureUploads/</code> fuera de <code>wwwroot/</code><br />
+                                    No son accesibles directamente por URL. Se requiere pasar por el controlador que valida permisos.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-3" />
+
+                    <a href="/VulnerableUpload" class="btn btn-danger mt-3">
+                        ❌ Ver implementación VULNERABLE
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

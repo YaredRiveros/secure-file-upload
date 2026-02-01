@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "❌ Subida VULNERABLE de archivos";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h2>❌ Subida VULNERABLE de archivos</h2>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <h5>⚠️ Vulnerabilidades presentes:</h5>
+                        <ul>
+                            <li>Sin validación de tipo de archivo</li>
+                            <li>Sin validación de tamaño</li>
+                            <li>Usa el nombre original sin sanitizar</li>
+                            <li>Archivos accesibles públicamente (wwwroot)</li>
+                            <li>Sin verificación de contenido real</li>
+                            <li>Vulnerable a Path Traversal</li>
+                            <li>Vulnerable a ejecución de código malicioso</li>
+                        </ul>
+                    </div>
+
+                    @if (ViewBag.Message != null)
+                    {
+                        <div class="alert @(ViewBag.Success == true ? "alert-success" : "alert-warning")">
+                            @ViewBag.Message
+                            
+                            @if (ViewBag.FilePath != null)
+                            {
+                                <br />
+                                <a href="@ViewBag.FilePath" target="_blank" class="btn btn-sm btn-primary mt-2">
+                                    Ver archivo
+                                </a>
+                            }
+                        </div>
+                    }
+
+                    <form method="post" enctype="multipart/form-data" asp-action="Upload">
+                        <div class="mb-3">
+                            <label for="file" class="form-label">Selecciona un archivo:</label>
+                            <input type="file" class="form-control" id="file" name="file" required />
+                            <div class="form-text text-danger">
+                                ⚠️ Esta implementación acepta CUALQUIER tipo de archivo sin restricciones
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-danger">
+                            ❌ Subir archivo (Vulnerable)
+                        </button>
+                    </form>
+
+                    <hr class="my-4" />
+
+                    <h5>🎯 Posibles ataques:</h5>
+                    <div class="alert alert-warning">
+                        <ol>
+                            <li><strong>Subir archivo malicioso:</strong> .exe, .bat, .sh, .aspx</li>
+                            <li><strong>Path Traversal:</strong> Nombre de archivo como "../../web.config"</li>
+                            <li><strong>Double extension:</strong> archivo.jpg.aspx</li>
+                            <li><strong>Null byte injection:</strong> archivo.aspx%00.jpg</li>
+                            <li><strong>Web shell:</strong> Archivo .aspx que permite ejecutar comandos</li>
+                        </ol>
+                    </div>
+
+                    <a href="/SecureUpload" class="btn btn-success mt-3">
+                        ✅ Ver implementación SEGURA
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

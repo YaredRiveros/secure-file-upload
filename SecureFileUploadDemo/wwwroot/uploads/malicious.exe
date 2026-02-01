@@ -1,0 +1,12 @@
+// Compila con: csc malicious-demo.cs
+using System;
+using System.Diagnostics;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("Ejecutando código malicioso...");
+        Process.Start("notepad.exe");
+    }
+}

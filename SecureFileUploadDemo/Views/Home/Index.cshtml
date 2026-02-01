@@ -1,0 +1,77 @@
+﻿@{
+    ViewData["Title"] = "Inicio - Demo de Subida de Archivos";
+}
+
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4">🔒 Demo: Subida Segura vs. Insegura de Archivos</h1>
+        <p class="lead">Aprende las diferencias entre implementaciones vulnerables y seguras</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card border-danger h-100">
+                <div class="card-header bg-danger text-white">
+                    <h3>❌ Implementación VULNERABLE</h3>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Problemas de seguridad:</h5>
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item">❌ Sin validación de tipo de archivo</li>
+                        <li class="list-group-item">❌ Sin límite de tamaño</li>
+                        <li class="list-group-item">❌ Nombre de archivo sin sanitizar</li>
+                        <li class="list-group-item">❌ Archivos en carpeta pública</li>
+                        <li class="list-group-item">❌ Sin verificación de contenido</li>
+                        <li class="list-group-item">❌ Vulnerable a Path Traversal</li>
+                    </ul>
+                    <a href="/VulnerableUpload" class="btn btn-danger btn-lg w-100">
+                        ⚠️ Ver ejemplo VULNERABLE
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card border-success h-100">
+                <div class="card-header bg-success text-white">
+                    <h3>✅ Implementación SEGURA</h3>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Protecciones implementadas:</h5>
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item">✅ Validación de extensión</li>
+                        <li class="list-group-item">✅ Validación de tipo MIME</li>
+                        <li class="list-group-item">✅ Límite de tamaño (5 MB)</li>
+                        <li class="list-group-item">✅ Validación de firma (magic numbers)</li>
+                        <li class="list-group-item">✅ Nombre único con GUID</li>
+                        <li class="list-group-item">✅ Almacenamiento seguro</li>
+                    </ul>
+                    <a href="/SecureUpload" class="btn btn-success btn-lg w-100">
+                        🛡️ Ver ejemplo SEGURO
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <h4>📚 Objetivo de esta demo</h4>
+                <p>
+                    Esta aplicación demuestra las vulnerabilidades comunes en la subida de archivos y cómo protegerse contra ellas.
+                    Compara ambas implementaciones para entender las mejores prácticas de seguridad.
+                </p>
+                <hr />
+                <h5>🎯 Tipos de ataques que previene la implementación segura:</h5>
+                <ol>
+                    <li><strong>Ejecución de código remoto (RCE):</strong> Subir archivos ejecutables maliciosos</li>
+                    <li><strong>Path Traversal:</strong> Manipular rutas para escribir archivos en ubicaciones no deseadas</li>
+                    <li><strong>Web Shell:</strong> Subir archivos que permiten ejecutar comandos en el servidor</li>
+                    <li><strong>Double Extension:</strong> Archivos con doble extensión para evadir filtros</li>
+                    <li><strong>MIME Type Spoofing:</strong> Falsificar el tipo de contenido del archivo</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
